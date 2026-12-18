@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Retail Intelligence | Dashboard Analisis Penjualan</title>
+<style>
+/* ---------- 1. DESIGN SYSTEM ---------- */
+:root {
+  --navy:#18324a; --sidebar:#112d43; --teal:#087e8b; --teal-dark:#066470;
+  --bg:#f3f6f9; --surface:#fff; --border:#d7e1e9; --muted:#536779;
+  --grid:#e6edf2; --green:#146844; --green-bg:#e5f5eb;
+  --yellow:#79520c; --yellow-bg:#fff3d7; --red:#ab2d35; --red-bg:#fde8e8;
+  --radius:12px; --gap:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--navy);background:var(--bg);font-size:14px;line-height:1.4}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #34a7b3;outline-offset:3px}
+button:disabled{cursor:not-allowed}
+[hidden]{display:none!important}
+.skip{position:fixed;left:8px;top:-100px;padding:10px 14px;background:white;color:var(--navy);z-index:10;border-radius:6px}
+.skip:focus{top:8px}
+.shell{display:grid;grid-template-columns:214px minmax(0,1fr);min-height:100vh}
+.sidebar{background:var(--sidebar);color:white;display:flex;flex-direction:column;gap:20px;padding:24px 16px;position:sticky;top:0;max-height:100vh;min-height:700px}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 6px}
+.brand-icon{width:39px;height:39px;display:flex;align-items:flex-end;justify-content:center;gap:4px;padding:9px 8px;background:var(--teal);border-radius:9px;flex-shrink:0}
+.brand-icon i{width:5px;background:#fff;border-radius:1px;height:48%}.brand-icon i:nth-child(2){height:72%}.brand-icon i:nth-child(3){height:100%}
+.brand strong{display:block;font-size:20px;line-height:1.1;letter-spacing:.03em}
+.brand small{font-size:9px;font-weight:700;letter-spacing:.09em;color:#b3d7df}
+.side-section{border-top:1px solid #375469;padding-top:19px}
+.side-label{font-size:11px;color:#b8cbd5;font-weight:700;letter-spacing:.04em;margin:0 8px 10px}
+.nav-btn{display:block;width:100%;text-align:left;border:0;border-radius:8px;background:transparent;color:white;padding:10px 14px;margin:3px 0;font-weight:650;position:relative}
+.nav-btn small{display:block;font-size:10px;color:#c1d4dd;font-weight:400;margin-top:2px}
+.nav-btn.active{background:#1b4056}
+.nav-btn.active:before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;background:#53d5c4;border-radius:2px}
+.nav-btn:hover{background:#203f56}
+.side-meta{padding:0 8px;color:#d1dfe5;font-size:12px;line-height:1.65}
+.side-meta strong{font-size:14px;color:#fff;display:block;margin-bottom:5px}
+.course{margin-top:auto;padding:12px;background:#1b4056;border-radius:8px;color:#c6d7de;font-size:11px}
+.course strong{display:block;color:white;font-size:13px;margin-bottom:4px}
+main{min-width:0;padding:20px 28px 16px}
+.page{max-width:1550px;margin:auto}
+.header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:17px;border-bottom:1px solid var(--border)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(22px,2vw,29px);line-height:1.18;letter-spacing:-.03em}
+.header p{margin-top:5px;font-size:13px;color:var(--muted)}
+.header-actions{display:flex;gap:8px;flex-shrink:0}
+.button{border:1px solid var(--border);background:#fff;border-radius:8px;font-weight:650;padding:10px 13px;min-height:39px;white-space:nowrap}
+.button:hover{border-color:var(--teal);color:var(--teal-dark)}
+.button.primary,.button.selected{background:var(--teal-dark);border-color:var(--teal-dark);color:#fff}
+.button.primary:hover,.button.selected:hover{background:#075561;color:white}
+.filters{display:flex;align-items:end;gap:16px;flex-wrap:wrap;margin:17px 0}
+.filter-group{display:flex;flex-direction:column;gap:5px}
+.filter-label{font-size:12px;color:var(--muted);font-weight:650}
+select{border:1px solid var(--border);border-radius:8px;background:#fff;min-height:39px;padding:8px 38px 8px 12px;font-weight:650;max-width:100%}
+.segment{display:flex;gap:6px;flex-wrap:wrap}
+.scope{margin-left:auto;text-align:right;font-size:12px;color:var(--muted)}
+.scope strong{display:block;color:var(--teal-dark);font-size:12px;margin-bottom:3px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);margin-bottom:var(--gap)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);min-width:0;overflow:hidden}
+.metric{padding:15px 16px 13px;min-height:140px;display:flex;flex-direction:column;gap:5px}
+.metric h2{font-size:13px;color:var(--muted);font-weight:650;line-height:1.3}
+.metric .value{font-size:clamp(21px,2.1vw,30px);font-weight:750;letter-spacing:-.035em;line-height:1.14;font-variant-numeric:tabular-nums;white-space:nowrap}
+.metric .target{font-size:12px;color:var(--muted)}
+.metric .delta{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:5px;align-self:start;padding:3px 8px;font-weight:750;font-size:10px;line-height:1.2}
+.ok{color:var(--green);background:var(--green-bg)}
+.warn{color:var(--yellow);background:var(--yellow-bg)}
+.bad{color:var(--red);background:var(--red-bg)}
+.delta.ok,.delta.warn,.delta.bad{background:none}
+.analytics{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(0,1fr);gap:var(--gap);margin-bottom:var(--gap)}
+.lower{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);margin-bottom:13px}
+.panel{padding:17px 19px 15px}
+.panel h2{font-size:17px;line-height:1.25;letter-spacing:-.016em}
+.panel .sub{margin:4px 0 10px;font-size:12px;color:var(--muted)}
+.chart-wrap{position:relative;height:250px;min-width:0}
+.chart-wrap.scatter{height:204px}
+canvas{display:block;width:100%;height:100%}
+.tooltip{pointer-events:none;position:absolute;z-index:2;background:var(--sidebar);color:white;font-size:11px;line-height:1.4;max-width:220px;padding:7px 10px;border-radius:6px;white-space:nowrap;box-shadow:0 3px 8px #0002}
+.product-list{list-style:none;padding:5px 0 0;margin:0;display:grid;gap:14px}
+.product-label{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12px;line-height:1.15;font-weight:650}
+.product-label span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.product-label span:last-child{flex-shrink:0;font-variant-numeric:tabular-nums}
+.bar-track{margin-top:7px;height:10px;border-radius:4px;background:var(--grid);overflow:hidden}
+.bar{height:100%;background:#9ac9cb;border-radius:4px}
+.product-list li:first-child .bar{background:var(--teal)}
+.bar-axis{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-top:12px}
+.insight-list{display:grid;gap:13px;margin-top:16px}
+.insight{border-left:4px solid var(--border);border-radius:2px;padding:0 0 0 11px}
+.insight.action{border-color:var(--teal)}
+.insight h3{font-size:12px;font-weight:750;margin-bottom:4px}
+.insight p{font-size:12px;color:var(--muted);line-height:1.5}
+.assumption{font-size:11px;color:var(--muted);margin-top:14px}
+.foot{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;color:var(--muted);font-size:11px;padding-top:3px}
+.foot a{color:var(--teal-dark)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+details{margin-top:9px}
+summary{cursor:pointer;font-size:11px;font-weight:650;color:var(--teal-dark)}
+.table-scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--grid);vertical-align:top}
+th{color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap}
+td.number,th.number{text-align:right;font-variant-numeric:tabular-nums}
+.dictionary{display:grid;gap:var(--gap);margin-top:var(--gap)}
+.dict-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+.dictionary h2{font-size:19px;margin-bottom:12px}
+.dictionary small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.rules{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.rules li{display:flex;align-items:center;gap:12px;font-size:13px}
+.rules .badge{min-width:108px;justify-content:center}
+.notes{margin:0;padding-left:18px;color:var(--muted);font-size:13px;line-height:1.65}
+.notes li{margin:4px 0}
+@media(min-width:1600px){main{padding:28px 40px}.chart-wrap{height:290px}.chart-wrap.scatter{height:240px}}
+@media(max-width:1180px){.shell{grid-template-columns:180px minmax(0,1fr)}main{padding:18px 20px}.sidebar{padding:20px 12px}.metric{padding:13px 12px}.header{flex-wrap:wrap}.scope{margin-left:0;text-align:left}.analytics{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.metric .value{font-size:22px}}
+@media(max-width:960px){.shell{grid-template-columns:1fr}.sidebar{position:relative;min-height:0;max-height:none;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 14px;gap:10px}.brand{padding:0 8px 0 0}.brand strong{font-size:16px}.brand small{font-size:8px}.brand-icon{width:34px;height:34px}.side-section.nav{display:flex;gap:6px;padding:0;border:0}.side-section.nav .side-label,.side-section.nav small,.sidebar .dataset,.course{display:none}.nav-btn{width:auto;padding:9px 12px}.nav-btn.active:before{display:none}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric .value{font-size:27px}.metric{min-height:128px}.analytics,.lower,.dict-grid{grid-template-columns:1fr}.analytics .panel{min-height:0}.chart-wrap{height:250px}.product-list{gap:16px}.scope{margin-left:auto}.chart-wrap.scatter{height:230px}}
+@media(max-width:520px){main{padding:16px 12px}.header-actions{flex-wrap:wrap}.header-actions .button{padding:8px 10px;font-size:12px}.metrics{gap:9px}.metric{padding:12px 10px}.metric h2{font-size:11px;min-height:28px}.metric .value{font-size:clamp(17px,5.3vw,24px)}.metric .delta,.metric .target{font-size:11px}.badge{font-size:9px}.filters{gap:10px}.scope{margin-left:0;width:100%}.panel{padding:15px 12px}.panel h2{font-size:16px}.chart-wrap{height:220px}.chart-wrap.scatter{height:200px}.sidebar{gap:6px}.brand{width:100%}.course{display:none}.side-section.nav{width:100%}.nav-btn{flex:1;text-align:center}.foot{font-size:10px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Lewati ke dashboard</a>
+<div class="shell">
+  <!-- ---------- 2. SIDEBAR & NAVIGATION ---------- -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div><strong>RETAIL</strong><small>INTELLIGENCE</small></div>
+    </div>
+    <div class="side-section nav" aria-label="Navigasi utama">
+      <p class="side-label">NAVIGASI</p>
+      <button type="button" class="nav-btn active" data-page="overview" aria-current="page">Ringkasan<small>Ikhtisar kinerja</small></button>
+      <button type="button" class="nav-btn" data-page="definitions">Definisi KPI<small>Rumus &amp; target</small></button>
+    </div>
+    <div class="side-section dataset">
+      <p class="side-label">DATASET</p>
+      <div class="side-meta"><strong>Online Retail</strong>541.909 baris mentah<br>38 negara pada data sumber<br>Mata uang: GBP (£)</div>
+    </div>
+  </aside>
+  <main id="main">
+    <!-- ---------- 3. DASHBOARD ---------- -->
+    <section id="overview" class="page" aria-label="Ringkasan dashboard">
+      <header class="header">
+        <div><h1>Ringkasan Kinerja Penjualan</h1><p>Analisis transaksi e-commerce untuk keputusan penjualan dan pengembangan pasar.</p></div>
+        <div class="header-actions">
+          <button id="csvBtn" type="button" class="button">Unduh CSV</button>
+          <button type="button" class="button" data-page="definitions">Definisi KPI</button>
+        </div>
+      </header>
+      <div class="filters">
+        <div class="filter-group"><label class="filter-label" for="month">Periode analisis</label><select id="month" aria-label="Pilih bulan"></select></div>
+        <div class="filter-group">
+          <span id="marketLabel" class="filter-label">Pasar</span>
+          <div class="segment" role="group" aria-labelledby="marketLabel">
+            <button type="button" class="button selected market-btn" data-market="All countries" aria-pressed="true">Semua negara</button>
+            <button type="button" class="button market-btn" data-market="United Kingdom" aria-pressed="false">United Kingdom</button>
+          </div>
+        </div>
+        <button id="reset" type="button" class="button">Reset</button>
+        <div class="scope"><strong>Target simulasi akademik</strong><span id="scopeText">Periode lengkap · Nov 2011</span></div>
+      </div>
+      <p id="filterAnnouncement" class="sr-only" role="status" aria-live="polite"></p>
+      <section id="kpis" class="metrics" aria-label="Indikator kinerja utama"></section>
+      <div class="analytics">
+        <section class="card panel">
+          <h2 id="trendTitle">Tren nilai transaksi bruto</h2>
+          <p class="sub" id="trendSub"></p>
+          <div id="trendWrap" class="chart-wrap">
+            <canvas id="trend" role="img" aria-label="Grafik garis tren nilai transaksi bruto dengan garis target"></canvas>
+            <div class="tooltip" hidden></div>
+          </div>
+          <details><summary>Tampilkan tabel tren</summary><div id="trendTable" class="table-scroll"></div></details>
+        </section>
+        <section class="card panel">
+          <h2>Top 5 produk menurut nilai transaksi</h2>
+          <p class="sub">SKU umum · GBP (£) · terurut menurun</p>
+          <ol id="products" class="product-list"></ol>
+          <div class="bar-axis"><span>£0</span><span id="barMax"></span></div>
+        </section>
+      </div>
+      <div class="lower">
+        <section class="card panel">
+          <h2 id="scatterTitle">Hubungan pesanan dan nilai transaksi</h2>
+          <p class="sub" id="correlationText"></p>
+          <div id="scatterWrap" class="chart-wrap scatter">
+            <canvas id="scatter" role="img" aria-label="Diagram pencar jumlah pesanan dan nilai transaksi per bulan"></canvas>
+            <div class="tooltip" hidden></div>
+          </div>
+          <details><summary>Tampilkan tabel hubungan</summary><div id="scatterTable" class="table-scroll"></div></details>
+        </section>
+        <section class="card panel">
+          <h2>Insight &amp; rekomendasi keputusan</h2>
+          <p class="sub">Prioritas manajer penjualan</p>
+          <div class="insight-list" id="insights"></div>
+          <p class="assumption">Asumsi: target simulasi; tanpa data biaya atau retur yang sudah direkonsiliasi.</p>
+        </section>
+      </div>
+      <footer class="foot">
+        <div>Sumber: <a href="https://doi.org/10.24432/C5BW33" target="_blank" rel="noopener noreferrer">UCI Online Retail (CC BY 4.0)</a> · 1 Des 2010–9 Des 2011 · olah data 18 Des 2026<br>Nilai bruto positif; bukan pendapatan bersih atau laba. Duplikat persis dihapus.</div>
+        <div>Desember 2011 parsial dikecualikan dari perbandingan bulanan.</div>
+      </footer>
+    </section>
+    <!-- ---------- 4. KPI DEFINITIONS ---------- -->
+    <section id="definitions" class="page" aria-label="Kamus indikator" hidden>
+      <header class="header"><div><h1>Definisi KPI &amp; Kerangka Evaluasi</h1><p>Target bulanan simulasi untuk tugas; bukan target resmi organisasi.</p></div><button type="button" class="button" data-page="overview">Kembali ke ringkasan</button></header>
+      <div class="dictionary">
+        <section class="card panel">
+          <h2>Kamus indikator <span id="definitionMarket" style="font-size:13px;color:var(--muted);font-weight:500"></span></h2>
+          <div class="table-scroll">
+            <table><thead><tr><th>KPI / tujuan</th><th>Definisi dan satuan</th><th class="number">Target bulanan</th><th>Pemilik</th></tr></thead><tbody id="definitionsBody"></tbody></table>
+          </div>
+        </section>
+        <div class="dict-grid">
+          <section class="card panel"><h2>Ambang status</h2><ul class="rules"><li><span class="badge ok">✓ Tercapai</span>Realisasi ≥ 100% target</li><li><span class="badge warn">! Waspada</span>90% ≤ realisasi &lt; 100% target</li><li><span class="badge bad">× Belum capai</span>Realisasi &lt; 90% target</li></ul></section>
+          <section class="card panel"><h2>Sumber dan kualitas data</h2><ul class="notes"><li>Online Retail, UCI (Chen, 2015), CC BY 4.0.</li><li>541.909 baris mentah; 524.878 baris positif setelah cleaning.</li><li>ID pelanggan kosong tetap dimasukkan untuk penjualan, bukan KPI pelanggan.</li><li>Pembatalan, harga/kuantitas nonpositif dan duplikat dikeluarkan.</li></ul></section>
+        </div>
+        <section class="card panel"><h2>Interpretasi dan keterbatasan</h2><ul class="notes"><li>Target adalah skenario pembelajaran dan berbeda antara pasar UK dan semua negara.</li><li>Selisih = realisasi dikurangi target. Desember 2011 hanya sembilan hari sehingga dikecualikan.</li><li>Kode SKU lima digit dengan opsional huruf adalah heuristik pengenalan produk umum.</li><li>Diagnostik korelasi dihitung dari agregat bulanan sampai periode terpilih; hubungan tidak membuktikan sebab-akibat dan kedua indikator terhubung secara matematis.</li><li>Data tidak mencakup laba, anggaran, biaya atau retur yang direkonsiliasi.</li><li>Dashboard menggunakan agregat data historis; tidak menampilkan ID pelanggan maupun invoice per individu.</li></ul></section>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+/* ---------- 5. AGGREGATE DATA ---------- */
+/* Monthly summaries calculated from the cleaned Excel dataset. No real customer IDs included. */
+const DATA = {"All countries":{"2010-12":{"value":821452.73,"orders":1559,"customers":885,"aov":526.9100256574727,"products":[{"code":"22423","label":"REGENCY CAKESTAND 3 TIER","value":27694.76},{"code":"85123A","label":"WHITE HANGING HEART T-LIGHT HOLDER","value":10435.36},{"code":"84029E","label":"RED WOOLLY HOTTIE WHITE HEART.","value":9291.73},{"code":"22086","label":"PAPER CHAIN KIT 50'S CHRISTMAS","value":9208.1},{"code":"21479","label":"WHITE SKULL HOT WATER BOTTLE","value":8224.98}],"countries":{"United Kingdom":746082.22,"Germany":15205.74,"EIRE":10033.26,"France":9616.31,"Netherlands":8784.48}},"2011-01":{"value":689811.6099999999,"orders":1086,"customers":741,"aov":635.185644567219,"products":[{"code":"23166","label":"MEDIUM CERAMIC TOP STORAGE JAR","value":77183.6},{"code":"85123A","label":"WHITE HANGING HEART T-LIGHT HOLDER","value":15205.51},{"code":"22423","label":"REGENCY CAKESTAND 3 TIER","value":12800.599999999999},{"code":"21108","label":"FAIRY CAKE FLANNEL ASSORTED COLOUR","value":6870.410000000001},{"code":"79321","label":"CHILLI LIGHTS","value":5891.2300000000005}],"countries":{"United Kingdom":559975.83,"Netherlands":26611.16,"EIRE":21904.19,"France":17740.12,"Germany":16880.84}},"2011-02":{"value":522545.56000000006,"orders":1100,"customers":758,"aov":475.04141818181824,"products":[{"code":"22423","label":"REGENCY CAKESTAND 3 TIER","value":11009.49},{"code":"21623","label":"VINTAGE UNION JACK MEMOBOARD","value":6810.39},{"code":"85099B","label":"JUMBO BAG RED RETROSPOT","value":5617.24},{"code":"85123A","label":"WHITE HANGING HEART T-LIGHT HOLDER","value":5140.110000000001},{"code":"47566","label":"PARTY BUNTING","value":4347.900000000001}],"countries":{"United Kingdom":428986.62,"Netherlands":23011.91,"Australia":14695.42,"EIRE":12203.74,"Germany":9581.05}},"2011-03":{"value":716215.26,"orders":1454,"customers":974,"aov":492.58270976616234,"products":[{"code":"22423","label":"REGENCY CAKESTAND 3 TIER","value":18359.25},{"code":"85099B","label":"JUMBO BAG RED RETROSPOT","value":10118.38},{"code":"47566","label":"PARTY BUNTING","value":9123.02},{"code":"85099F","label":"JUMBO BAG STRAWBERRY","value":5853.8},{"code":"85123A","label":"WHITE HANGING HEART T-LIGHT HOLDER","value":5597.900000000001}],"countries":{"United Kingdom":584810.78,"Netherlands":22416.49,"EIRE":22197.51,"Australia":17223.99,"France":14584.95}},"2011-04":{"value":536968.4909999999,"orders":1246,"customers":856,"aov":430.9538451043338,"products":[{"code":"22423","label":"REGENCY CAKESTAND 3 TIER","value":14812.949999999999},{"code":"47566","label":"PARTY BUNTING","value":10778.470000000001},{"code":"85123A","label":"WHITE HANGING HEART T-LIGHT HOLDER","value":10017.789999999999},{"code":"22084","label":"PAPER CHAIN KIT EMPIRE","value":6634.26},{"code":"21108","label":"FAIRY CAKE FLANNEL ASSORTED COLOUR","value":6625.68}],"countries":{"United Kingdom":475677.631,"Germany":12315.54,"Singapore":8209.58,"EIRE":7570.5,"Japan":6548.5}},"2011-05":{"value":769296.61,"orders":1681,"customers":1056,"aov":457.642242712671,"products":[{"code":"47566","label":"PARTY BUNTING","value":19118.05},{"code":"22423","label":"REGENCY CAKESTAND 3 TIER","value":12645.97},{"code":"85123A","label":"WHITE HANGING HEART T-LIGHT HOLDER","value":11216.42},{"code":"23298","label":"SPOTTY BUNTING","value":8292.17},{"code":"85099B","label":"JUMBO BAG RED RETROSPOT","value":7122.7300000000005}],"countries":{"United Kingdom":638104.89,"Netherlands":29185.88,"Germany":25734.7,"EIRE":18003.72,"France":17606.48}},"2011-06":{"value":760547.01,"orders":1533,"customers":991,"aov":496.116771037182,"products":[{"code":"22502","label":"PICNIC BASKET WICKER SMALL","value":40618.9},{"code":"47566","label":"PARTY BUNTING","value":12556.12},{"code":"22423","label":"REGENCY CAKESTAND 3 TIER","value":9732.64},{"code":"23173","label":"REGENCY TEAPOT ROSES","value":7379.9400000000005},{"code":"85099B","label":"JUMBO BAG RED RETROSPOT","value":7247.9800000000005}],"countries":{"United Kingdom":618345.53,"Netherlands":26858.09,"Australia":25187.77,"EIRE":24863.61,"France":16348.41}},"2011-07":{"value":718076.121,"orders":1475,"customers":949,"aov":486.8312684745763,"products":[{"code":"47566","label":"PARTY BUNTING","value":14576.5},{"code":"22423","label":"REGENCY CAKESTAND 3 TIER","value":13936.11},{"code":"85123A","label":"WHITE HANGING HEART T-LIGHT HOLDER","value":8495.26},{"code":"23298","label":"SPOTTY BUNTING","value":7177.1},{"code":"85099B","label":"JUMBO BAG RED RETROSPOT","value":6253.87}],"countries":{"United Kingdom":600919.071,"EIRE":42738.85,"Germany":16440.98,"France":10000.19,"Spain":7620.77}},"2011-08":{"value":757841.38,"orders":1361,"customers":935,"aov":556.8268772961059,"products":[{"code":"85099B","label":"JUMBO BAG RED RETROSPOT","value":10622.56},{"code":"22423","label":"REGENCY CAKESTAND 3 TIER","value":10521.3},{"code":"84879","label":"ASSORTED COLOUR BIRD ORNAMENT","value":9868.73},{"code":"47566","label":"PARTY BUNTING","value":9694.85},{"code":"23298","label":"SPOTTY BUNTING","value":7869.38}],"countries":{"United Kingdom":606784.93,"Netherlands":40327.81,"Australia":22489.2,"Germany":19220.77,"EIRE":18344.2}},"2011-09":{"value":1056435.192,"orders":1837,"customers":1266,"aov":575.0872030484486,"products":[{"code":"23243","label":"SET OF TEA COFFEE SUGAR TINS PANTRY","value":9981.41},{"code":"22423","label":"REGENCY CAKESTAND 3 TIER","value":9619.53},{"code":"85099B","label":"JUMBO BAG RED RETROSPOT","value":8880.17},{"code":"85123A","label":"WHITE HANGING HEART T-LIGHT HOLDER","value":6945.66},{"code":"47566","label":"PARTY BUNTING","value":6383.150000000001}],"countries":{"United Kingdom":895098.642,"EIRE":42923.700000000004,"Netherlands":26937.26,"France":23428.04,"Germany":18079.47}},"2011-10":{"value":1151263.73,"orders":2040,"customers":1364,"aov":564.3449656862745,"products":[{"label":"REGENCY CAKESTAND 3 TIER","code":"22423","value":13255.74},{"label":"RABBIT NIGHT LIGHT","code":"23084","value":12256.87},{"label":"DOORMAT KEEP CALM AND COME IN","code":"23284","value":11590.5},{"label":"JUMBO BAG RED RETROSPOT","code":"85099B","value":10485.81},{"label":"PAPER CHAIN KIT 50'S CHRISTMAS ","code":"22086","value":10022.54}],"countries":{"United Kingdom":935404.14,"Netherlands":40708.65,"France":33471.05,"Germany":31628.42,"EIRE":24302.920000000002}},"2011-11":{"value":1503866.78,"orders":2769,"customers":1664,"aov":543.1082629107981,"products":[{"label":"RABBIT NIGHT LIGHT","code":"23084","value":34478.4},{"label":"PAPER CHAIN KIT 50'S CHRISTMAS ","code":"22086","value":28955.54},{"label":"POPCORN HOLDER","code":"22197","value":14188.8},{"label":"WHITE HANGING HEART T-LIGHT HOLDER","code":"85123A","value":14130.800000000001},{"label":"REGENCY CAKESTAND 3 TIER","code":"22423","value":13774.08}],"countries":{"United Kingdom":1319934.07,"France":31696.37,"EIRE":30713.43,"Germany":27967.68,"Netherlands":25874.01}}},"United Kingdom":{"2010-12":{"value":746082.22,"orders":1447,"customers":815,"aov":515.6062335867312,"products":[{"code":"22423","label":"REGENCY CAKESTAND 3 TIER","value":25929.56},{"code":"85123A","label":"WHITE HANGING HEART T-LIGHT HOLDER","value":10109.91},{"code":"84029E","label":"RED WOOLLY HOTTIE WHITE HEART.","value":9246.73},{"code":"22086","label":"PAPER CHAIN KIT 50'S CHRISTMAS","value":9172.7},{"code":"21479","label":"WHITE SKULL HOT WATER BOTTLE","value":8209.98}],"countries":{"United Kingdom":746082.22}},"2011-01":{"value":559975.8300000001,"orders":971,"customers":647,"aov":576.7001338825953,"products":[{"code":"23166","label":"MEDIUM CERAMIC TOP STORAGE JAR","value":77183.6},{"code":"85123A","label":"WHITE HANGING HEART T-LIGHT HOLDER","value":14446.51},{"code":"22423","label":"REGENCY CAKESTAND 3 TIER","value":8429.6},{"code":"21108","label":"FAIRY CAKE FLANNEL ASSORTED COLOUR","value":6824.51},{"code":"79321","label":"CHILLI LIGHTS","value":5871.43}],"countries":{"United Kingdom":559975.83}},"2011-02":{"value":428986.62,"orders":995,"customers":679,"aov":431.1423316582914,"products":[{"code":"22423","label":"REGENCY CAKESTAND 3 TIER","value":8438.64},{"code":"21623","label":"VINTAGE UNION JACK MEMOBOARD","value":6810.39},{"code":"85099B","label":"JUMBO BAG RED RETROSPOT","value":5166.34},{"code":"85123A","label":"WHITE HANGING HEART T-LIGHT HOLDER","value":4709.110000000001},{"code":"47566","label":"PARTY BUNTING","value":3835.8}],"countries":{"United Kingdom":428986.62}},"2011-03":{"value":584810.78,"orders":1308,"customers":880,"aov":447.10304281345566,"products":[{"code":"22423","label":"REGENCY CAKESTAND 3 TIER","value":16320.15},{"code":"85099B","label":"JUMBO BAG RED RETROSPOT","value":9717.43},{"code":"47566","label":"PARTY BUNTING","value":8905.220000000001},{"code":"85123A","label":"WHITE HANGING HEART T-LIGHT HOLDER","value":5367.8},{"code":"85099F","label":"JUMBO BAG STRAWBERRY","value":5359.3}],"countries":{"United Kingdom":584810.78}},"2011-04":{"value":475677.63099999994,"orders":1153,"customers":784,"aov":412.55648829141364,"products":[{"code":"22423","label":"REGENCY CAKESTAND 3 TIER","value":13828.35},{"code":"47566","label":"PARTY BUNTING","value":10669.57},{"code":"85123A","label":"WHITE HANGING HEART T-LIGHT HOLDER","value":9973.54},{"code":"22084","label":"PAPER CHAIN KIT EMPIRE","value":6634.26},{"code":"21108","label":"FAIRY CAKE FLANNEL ASSORTED COLOUR","value":6602.7300000000005}],"countries":{"United Kingdom":475677.631}},"2011-05":{"value":638104.8900000001,"orders":1523,"customers":962,"aov":418.9789166119502,"products":[{"code":"47566","label":"PARTY BUNTING","value":18238.15},{"code":"85123A","label":"WHITE HANGING HEART T-LIGHT HOLDER","value":10975.52},{"code":"22423","label":"REGENCY CAKESTAND 3 TIER","value":10269.22},{"code":"23298","label":"SPOTTY BUNTING","value":7698.570000000001},{"code":"85099B","label":"JUMBO BAG RED RETROSPOT","value":6535.93}],"countries":{"United Kingdom":638104.89}},"2011-06":{"value":618345.53,"orders":1383,"customers":889,"aov":447.1045046999277,"products":[{"code":"22502","label":"PICNIC BASKET WICKER SMALL","value":40618.9},{"code":"47566","label":"PARTY BUNTING","value":11804.52},{"code":"22423","label":"REGENCY CAKESTAND 3 TIER","value":8089.99},{"code":"23173","label":"REGENCY TEAPOT ROSES","value":6396.84},{"code":"85099B","label":"JUMBO BAG RED RETROSPOT","value":6249.22}],"countries":{"United Kingdom":618345.53}},"2011-07":{"value":600919.071,"orders":1337,"customers":859,"aov":449.4533066566941,"products":[{"code":"47566","label":"PARTY BUNTING","value":13812.800000000001},{"code":"22423","label":"REGENCY CAKESTAND 3 TIER","value":11546.61},{"code":"85123A","label":"WHITE HANGING HEART T-LIGHT HOLDER","value":8266.16},{"code":"23298","label":"SPOTTY BUNTING","value":6119.400000000001},{"code":"85099B","label":"JUMBO BAG RED RETROSPOT","value":6085.39}],"countries":{"United Kingdom":600919.071}},"2011-08":{"value":606784.9299999999,"orders":1210,"customers":834,"aov":501.4751487603305,"products":[{"code":"84879","label":"ASSORTED COLOUR BIRD ORNAMENT","value":9774.09},{"code":"85099B","label":"JUMBO BAG RED RETROSPOT","value":9199.24},{"code":"47566","label":"PARTY BUNTING","value":8780.300000000001},{"code":"22423","label":"REGENCY CAKESTAND 3 TIER","value":7376.7},{"code":"23298","label":"SPOTTY BUNTING","value":6915.2300000000005}],"countries":{"United Kingdom":606784.93}},"2011-09":{"value":895098.642,"orders":1645,"customers":1146,"aov":544.1329130699088,"products":[{"code":"23243","label":"SET OF TEA COFFEE SUGAR TINS PANTRY","value":9524.81},{"code":"85099B","label":"JUMBO BAG RED RETROSPOT","value":8230.97},{"code":"22423","label":"REGENCY CAKESTAND 3 TIER","value":7621.53},{"code":"85123A","label":"WHITE HANGING HEART T-LIGHT HOLDER","value":6669.36},{"code":"23355","label":"HOT WATER BOTTLE KEEP CALM","value":6096.14}],"countries":{"United Kingdom":895098.642}},"2011-10":{"value":935404.14,"orders":1811,"customers":1230,"aov":516.5125013804528,"products":[{"label":"DOORMAT KEEP CALM AND COME IN","code":"23284","value":11333.4},{"label":"PAPER CHAIN KIT 50'S CHRISTMAS ","code":"22086","value":9743.54},{"label":"JUMBO BAG RED RETROSPOT","code":"85099B","value":9505.77},{"label":"REGENCY CAKESTAND 3 TIER","code":"22423","value":8664.69},{"label":"FELTCRAFT DOLL MOLLY","code":"22273","value":6030.599999999999}],"countries":{"United Kingdom":935404.14}},"2011-11":{"value":1319934.07,"orders":2490,"customers":1505,"aov":530.0940040160643,"products":[{"label":"PAPER CHAIN KIT 50'S CHRISTMAS ","code":"22086","value":28225.99},{"label":"RABBIT NIGHT LIGHT","code":"23084","value":23159.84},{"label":"POPCORN HOLDER","code":"22197","value":13856.1},{"label":"PAPER CHAIN KIT VINTAGE CHRISTMAS","code":"22910","value":12814.69},{"label":"WHITE HANGING HEART T-LIGHT HOLDER","code":"85123A","value":12395.5}],"countries":{"United Kingdom":1319934.07}}}};
+const MONTHS = Object.keys(DATA["All countries"]).sort();
+const TARGETS = {
+  "All countries": {value:1400000,orders:2800,customers:1900,aov:550},
+  "United Kingdom": {value:1200000,orders:2300,customers:1600,aov:550}
+};
+const FIELDS = [
+  {key:"value",label:"Nilai transaksi bruto",formula:"Σ Quantity × UnitPrice pada transaksi positif; GBP.",owner:"Manajer sales"},
+  {key:"orders",label:"Total pesanan",formula:"Jumlah InvoiceNo unik pada transaksi valid; pesanan.",owner:"Manajer sales"},
+  {key:"customers",label:"Pelanggan teridentifikasi",formula:"Jumlah CustomerID unik nonkosong; pelanggan.",owner:"Manajer CRM"},
+  {key:"aov",label:"Rata-rata nilai pesanan",formula:"Nilai bruto ÷ pesanan valid; GBP/pesanan.",owner:"Manajer sales"}
+];
+const state={month:"2011-11",market:"All countries",page:"overview"};
+const $=id=>document.getElementById(id);
+const fmtNum=(n,dp=0)=>new Intl.NumberFormat("en-GB",{minimumFractionDigits:dp,maximumFractionDigits:dp}).format(n);
+const gbp=(n,dp=0)=>"£"+fmtNum(n,dp);
+const display=(n,k)=>k==="value"?gbp(n):k==="aov"?gbp(n,2):fmtNum(n);
+const compact=n=>n>=1000000?"£"+(n/1000000).toFixed(2)+"M":n>=1000?"£"+(n/1000).toFixed(1)+"K":gbp(n);
+const monthName=(m,short=false)=>new Intl.DateTimeFormat("id-ID",{month:short?"short":"long",year:"numeric",timeZone:"UTC"}).format(new Date(m+"-01T00:00:00Z"));
+const mk=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
+const target=()=>TARGETS[state.market];
+function getStatus(actual,goal){
+  const ratio=actual/goal;
+  return ratio>=1?{className:"ok",label:"✓ TERCAPAI"}:ratio>=.9?{className:"warn",label:"! WASPADA"}:{className:"bad",label:"× BELUM CAPAI"};
+}
+function signed(n,k){return (n>=0?"+":"−")+display(Math.abs(n),k)}
+function selectedData(){return DATA[state.market][state.month]}
+function history(){return MONTHS.filter(m=>m<=state.month).map(m=>({month:m,...DATA[state.market][m]}))}
+function corr(rows){
+  if(rows.length<2)return null;
+  const n=rows.length,mx=rows.reduce((s,r)=>s+r.orders,0)/n,my=rows.reduce((s,r)=>s+r.value,0)/n;
+  const cov=rows.reduce((s,r)=>s+(r.orders-mx)*(r.value-my),0);
+  const den=Math.sqrt(rows.reduce((s,r)=>s+(r.orders-mx)**2,0)*rows.reduce((s,r)=>s+(r.value-my)**2,0));
+  return den?cov/den:null;
+}
+/* ---------- 6. UI RENDERING ---------- */
+MONTHS.forEach(m=>{const opt=mk("option",monthName(m));opt.value=m;$("month").append(opt)});
+function renderKpis(d){
+  $("kpis").replaceChildren();
+  FIELDS.forEach(f=>{
+    const v=d[f.key],g=target()[f.key],s=getStatus(v,g),card=mk("article",undefined,"card metric");
+    card.append(mk("h2",f.label),mk("div",display(v,f.key),"value"),mk("div","Target "+display(g,f.key),"target"),
+      mk("div",signed(v-g,f.key)+" vs target","delta "+s.className),mk("span",s.label,"badge "+s.className));
+    $("kpis").append(card);
+  });
+}
+function renderProducts(d){
+  $("products").replaceChildren();
+  const maxValue=Math.max(...Object.values(DATA).flatMap(m=>Object.values(m).flatMap(r=>r.products.map(p=>p.value))));
+  const max=Math.ceil(maxValue/10000)*10000;
+  $("barMax").textContent=compact(max);
+  d.products.forEach(p=>{
+    const li=mk("li"); const label=mk("div",undefined,"product-label");
+    const name=mk("span",p.label.trim());name.title=p.label+" · "+p.code;
+    label.append(name,mk("span",gbp(p.value)));
+    const track=mk("div",undefined,"bar-track");const bar=mk("div",undefined,"bar");
+    bar.style.width=(p.value/max*100)+"%";track.setAttribute("aria-hidden","true");track.append(bar);li.append(label,track);
+    $("products").append(li);
+  });
+}
+function renderInsights(d){
+  const i=MONTHS.indexOf(state.month);
+  const prev=i>0?DATA[state.market][MONTHS[i-1]]:null;
+  const growth=prev?(d.value/prev.value-1)*100:null;
+  const lead=Object.entries(d.countries)[0];
+  const product=d.products[0]?.label?.trim()||"produk teratas";
+  const customerGap=d.customers-target().customers;
+  const insights=[
+    ["Perubahan bulanan",growth===null?"Bulan awal dataset; pembanding sebelumnya tidak tersedia.":"Nilai transaksi "+(growth>=0?"+":"−")+Math.abs(growth).toFixed(1)+"% dibanding bulan sebelumnya."],
+    ["Konsentrasi pasar",state.market==="All countries"&&lead?lead[0]+" berkontribusi "+(lead[1]/d.value*100).toFixed(1)+"% nilai transaksi.":"Pasar United Kingdom: "+fmtNum(d.orders)+" pesanan pada periode terpilih."],
+    ["Tindakan disarankan","Evaluasi promosi "+product+"; "+(customerGap<0?"uji strategi akuisisi/reaktivasi untuk mengejar target pelanggan.":"pantau AOV dan retensi pelanggan.")]];
+  $("insights").replaceChildren();
+  insights.forEach(([heading,body],i)=>{const el=mk("div",undefined,"insight"+(i===2?" action":""));el.append(mk("h3",heading),mk("p",body));$("insights").append(el)});
+}
+function renderTables(rows){
+  for(const [id,cols] of [["trendTable",["Bulan","Nilai bruto","Target"]],["scatterTable",["Bulan","Pesanan","Nilai bruto"]]]){
+    const table=mk("table"),head=mk("thead"),hr=mk("tr");cols.forEach(c=>hr.append(mk("th",c)));head.append(hr);table.append(head);
+    const tbody=mk("tbody");rows.forEach(r=>{const tr=mk("tr"),vals=id==="trendTable"?[monthName(r.month),gbp(r.value,2),gbp(target().value)]:[monthName(r.month),fmtNum(r.orders),gbp(r.value,2)];
+      vals.forEach((v,i)=>tr.append(mk("td",v,i?"number":"")));tbody.append(tr)});
+    table.append(tbody);$(id).replaceChildren(table);
+  }
+}
+function renderDefinitions(){
+  $("definitionMarket").textContent="· "+(state.market==="All countries"?"Semua negara":state.market);
+  $("definitionsBody").replaceChildren();
+  FIELDS.forEach(f=>{
+    const row=mk("tr"),title=mk("td");title.append(mk("strong",f.label),mk("small","Arah: lebih tinggi lebih baik"));
+    row.append(title,mk("td",f.formula),mk("td",display(target()[f.key],f.key),"number"),mk("td",f.owner));$("definitionsBody").append(row)
+  });
+}
+/* ---------- 7. RESPONSIVE CANVAS CHARTS (NO EXTERNAL LIBRARIES) ---------- */
+const CHART={ink:"#536779",grid:"#e6edf2",teal:"#087e8b",dark:"#066470",target:"#79520c",dot:"#9abec6"};
+let hit={trend:[],scatter:[]};
+function chartContext(id){
+  const canvas=$(id),r=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+  if(!r.width||!r.height)return null;
+  canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);
+  const ctx=canvas.getContext("2d");ctx.scale(dpr,dpr);ctx.clearRect(0,0,r.width,r.height);
+  return {ctx,w:r.width,h:r.height};
+}
+function text(ctx,t,x,y,{color=CHART.ink,size=11,align="left",bold=false}={}){
+  ctx.font=(bold?"600 ":"400 ")+size+"px system-ui, sans-serif";ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline="middle";ctx.fillText(t,x,y);
+}
+function line(ctx,x1,y1,x2,y2,color,width=1,dash=[]){
+  ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();
+}
+function dot(ctx,x,y,r,fill,stroke=fill){
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle=stroke;ctx.stroke();
+}
+const MAXY=1600000,MAXX=3000;
+function axesY(ctx,left,right,top,bottom){
+  for(let i=0;i<=4;i++){const v=MAXY*i/4,y=bottom-(bottom-top)*i/4;line(ctx,left,y,right,y,CHART.grid);text(ctx,v===0?"£0":"£"+(v/1e6).toFixed(1)+"M",left-9,y,{align:"right",size:10})}
+}
+function drawTrend(){
+  const c=chartContext("trend");if(!c)return;const {ctx,w,h}=c,rows=history(),l=52,r=w-18,t=22,b=h-30;
+  axesY(ctx,l,r,t,b);
+  const pts=rows.map((row,i)=>({x:rows.length===1?(l+r)/2:l+(r-l)*i/(rows.length-1),y:b-(b-t)*row.value/MAXY,row}));
+  const ty=b-(b-t)*target().value/MAXY;line(ctx,l,ty,r,ty,CHART.target,1.5,[6,5]);
+  // Target annotation anchored beside the line.
+  text(ctx,"Target "+compact(target().value),l+6,Math.max(9,ty-9),{color:CHART.target,size:10,bold:true});
+  ctx.strokeStyle=CHART.teal;ctx.lineWidth=3;ctx.lineJoin="round";ctx.lineCap="round";ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
+  const step=w<450?3:2;
+  pts.forEach((p,i)=>{const last=i===pts.length-1;dot(ctx,p.x,p.y,last?5.7:3.7,last?CHART.teal:"#fff",CHART.teal);if(i===0||last||(i%step===0&&i<pts.length-2)){const label=monthName(p.row.month,true).split(" ")[0];text(ctx,label,p.x,b+16,{size:10,align:"center"})}});
+  const last=pts.at(-1);const label=compact(last.row.value),y=Math.max(10,last.y-17);
+  const x=Math.min(r-4,Math.max(l+28,last.x-7));text(ctx,label,x,y,{align:"right",color:CHART.dark,bold:true,size:12});
+  hit.trend=pts.map(p=>({...p,label:monthName(p.row.month)+" · "+gbp(p.row.value,2)}));
+}
+function drawScatter(){
+  const c=chartContext("scatter");if(!c)return;const {ctx,w,h}=c,rows=history(),l=52,r=w-18,t=12,b=h-38;
+  axesY(ctx,l,r,t,b);
+  for(let i=0;i<=3;i++){const x=l+(r-l)*i/3;text(ctx,fmtNum(MAXX*i/3),x,b+15,{size:10,align:"center"})}
+  text(ctx,"Jumlah pesanan (invoice)",(l+r)/2,h-6,{size:10,align:"center"});
+  hit.scatter=rows.map((row,i)=>{const x=l+(r-l)*row.orders/MAXX,y=b-(b-t)*row.value/MAXY;const last=i===rows.length-1;
+    dot(ctx,x,y,last?6:4.8,last?CHART.dark:CHART.dot,"#fff");return {x,y,row,label:monthName(row.month)+" · "+fmtNum(row.orders)+" pesanan · "+gbp(row.value,2)}
+  });
+}
+function tooltipEvents(id){
+  const canvas=$(id),wrap=canvas.parentElement,tip=wrap.querySelector(".tooltip");
+  canvas.addEventListener("pointermove",e=>{const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    let closest=null,dist=Infinity;for(const p of hit[id]){const d=Math.hypot(p.x-x,p.y-y);if(d<dist){closest=p;dist=d}}
+    if(!closest||dist>24){tip.hidden=true;return}
+    tip.textContent=closest.label;tip.hidden=false;
+    tip.style.left=Math.max(0,Math.min(r.width-tip.offsetWidth,closest.x-tip.offsetWidth/2))+"px";
+    tip.style.top=Math.max(0,closest.y-tip.offsetHeight-11)+"px"
+  });
+  canvas.addEventListener("pointerleave",()=>tip.hidden=true);
+}
+["trend","scatter"].forEach(tooltipEvents);
+let redrawId;
+function redraw(){if(state.page!=="overview")return;cancelAnimationFrame(redrawId);redrawId=requestAnimationFrame(()=>{drawTrend();drawScatter()})}
+const observer=new ResizeObserver(redraw);observer.observe($("trendWrap"));observer.observe($("scatterWrap"));
+/* ---------- 8. STATE, FILTERS, RESET & EXPORT ---------- */
+function render(){
+  $("month").value=state.month;
+  document.querySelectorAll(".market-btn").forEach(btn=>{const selected=btn.dataset.market===state.market;btn.classList.toggle("selected",selected);btn.setAttribute("aria-pressed",String(selected))});
+  $("scopeText").textContent="Periode lengkap · "+monthName(state.month,true);
+  const d=selectedData(),rows=history(),r=corr(rows);
+  renderKpis(d);renderProducts(d);renderInsights(d);renderDefinitions();renderTables(rows);
+  $("trendTitle").textContent=monthName(state.month,true)+": "+compact(d.value)+" nilai transaksi";
+  $("trendSub").textContent="Tren bulanan · GBP (£) · Des 2010 hingga "+monthName(state.month,true);
+  $("scatterTitle").textContent=r===null?"Hubungan pesanan dan nilai transaksi":r>0?"Pesanan dan nilai transaksi bergerak searah":"Hubungan pesanan dan nilai transaksi";
+  $("correlationText").textContent=r===null?"Belum cukup bulan untuk menghitung korelasi.": "Pearson r = "+r.toFixed(2)+" · "+rows.length+" bulan · bukan bukti kausal";
+  $("filterAnnouncement").textContent="Menampilkan "+monthName(state.month)+" untuk "+state.market+", nilai transaksi "+gbp(d.value,2);
+  redraw();
+}
+function navigate(page){
+  state.page=page;
+  ["overview","definitions"].forEach(id=>$(id).hidden=id!==page);
+  document.querySelectorAll(".nav-btn").forEach(btn=>{const active=btn.dataset.page===page;btn.classList.toggle("active",active);if(active)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current")});
+  window.scrollTo({top:0,behavior:"instant"});redraw();
+}
+$("month").addEventListener("change",e=>{state.month=e.target.value;render()});
+document.querySelectorAll(".market-btn").forEach(btn=>btn.addEventListener("click",()=>{state.market=btn.dataset.market;render()}));
+document.querySelectorAll("[data-page]").forEach(btn=>btn.addEventListener("click",()=>navigate(btn.dataset.page)));
+$("reset").addEventListener("click",()=>{state.month="2011-11";state.market="All countries";render()});
+$("csvBtn").addEventListener("click",()=>{
+  const d=selectedData(),goal=target();
+  const lines=[["period","market","kpi","actual","target","difference","status"],...FIELDS.map(f=>[state.month,state.market,f.key,d[f.key].toFixed(2),goal[f.key],(d[f.key]-goal[f.key]).toFixed(2),getStatus(d[f.key],goal[f.key]).className])];
+  const blob=new Blob([lines.map(r=>r.join(",")).join("\n")],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="retail-kpi-"+state.month+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+render();
+</script>
+</body>
+</html>
